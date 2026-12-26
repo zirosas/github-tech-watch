@@ -1,0 +1,21 @@
+# シークレット
+.env
+.env.*
+!.env.example
+
+# 収集データ
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# AWS SAM
+.aws-sam/
+
+# OS・エディタ
+.DS_Store
+.vscode/
+.idea/
