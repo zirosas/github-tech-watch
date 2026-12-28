@@ -1,0 +1,56 @@
+{
+  "collected_at": "2026-01-01T00:00:00.123456+00:00",
+  "repositories": [
+    {
+      "name": "duckdb/duckdb",
+      "fetched_at": "2026-01-01T00:00:01.000000+00:00",
+      "response": {
+        "id": 1,
+        "full_name": "duckdb/duckdb",
+        "owner": {
+          "login": "duckdb"
+        },
+        "stargazers_count": 100,
+        "forks_count": 10,
+        "subscribers_count": 1,
+        "open_issues_count": 0,
+        "pushed_at": "2025-12-31T23:00:00Z",
+        "archived": false
+      }
+    },
+    {
+      "name": "thesysdev/openui",
+      "fetched_at": "2026-01-01T00:00:01.000000+00:00",
+      "response": {
+        "id": 2,
+        "full_name": "thesysdev/openui",
+        "owner": {
+          "login": "thesysdev"
+        },
+        "stargazers_count": 200,
+        "forks_count": 20,
+        "subscribers_count": 2,
+        "open_issues_count": 0,
+        "pushed_at": "2025-12-31T23:00:00Z",
+        "archived": false
+      }
+    },
+    {
+      "name": "stablyai/orca",
+      "fetched_at": "2026-01-01T00:00:01.000000+00:00",
+      "response": {
+        "id": 3,
+        "full_name": "stablyai/orca",
+        "owner": {
+          "login": "stablyai"
+        },
+        "stargazers_count": 300,
+        "forks_count": 30,
+        "subscribers_count": 3,
+        "open_issues_count": 0,
+        "pushed_at": "2025-12-31T23:00:00Z",
+        "archived": false
+      }
+    }
+  ]
+}

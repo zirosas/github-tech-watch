@@ -3,6 +3,8 @@ name = "aws2"
 version = "0.1.0"
 requires-python = ">=3.10"
 dependencies = [
+    "pandas>=2.3.3",
+    "pyarrow>=25.0.1",
     "requests>=2.34.2",
 ]
 

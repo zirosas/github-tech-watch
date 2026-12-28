@@ -12,6 +12,7 @@ API_URL = "https://api.github.com/repos/{}"
 TIMEOUT = (5, 10)  # connect, read (seconds)
 MAX_ATTEMPTS = 3
 MAX_TOTAL_WAIT = 60  # total seconds one run may spend sleeping
+RAW_ROOT = Path("data/raw/github")
 
 
 class FetchError(Exception):
@@ -95,9 +96,13 @@ def collect(names: list[str], client: GitHubClient) -> dict:
     return {"collected_at": started.isoformat(), "repositories": repos}
 
 
+def snapshot_path(root: Path, date: str) -> Path:
+    return root / f"snapshot_date={date}" / "snapshot.json"
+
+
 def save(snapshot: dict, root: Path) -> Path:
     date = snapshot["collected_at"][:10]
-    path = root / f"dt={date}" / "snapshot.json"
+    path = snapshot_path(root, date)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
@@ -106,6 +111,10 @@ def save(snapshot: dict, root: Path) -> Path:
 
 
 def main() -> int:
+    existing = snapshot_path(RAW_ROOT, f"{utc_now():%Y-%m-%d}")
+    if existing.exists():  # same-day rerun reuses Raw
+        print(existing)
+        return 0
     names = json.loads(Path("repos.json").read_text(encoding="utf-8"))
     client = GitHubClient(token=os.environ.get("GITHUB_TOKEN"))
     try:
@@ -113,7 +122,7 @@ def main() -> int:
     except FetchError as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
-    print(save(snapshot, Path("data/raw")))
+    print(save(snapshot, RAW_ROOT))
     return 0
 
 
