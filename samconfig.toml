@@ -1,0 +1,14 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "github-tech-watch"
+resolve_s3 = true
+s3_prefix = "github-tech-watch"
+region = "ap-southeast-2"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "Repos=\"duckdb/duckdb,thesysdev/openui,stablyai/orca\" TokenParameterName=\"github-tech-watch/token\" PandasLayerArn=\"arn:aws:lambda:ap-southeast-2:336392948345:layer:AWSSDKPandas-Python313:17\""
+image_repositories = []
+
+[default.global.parameters]
+region = "ap-southeast-2"

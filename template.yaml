@@ -1,0 +1,84 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: GitHub tech watch - daily snapshot
+
+Parameters:
+  Repos:
+    Type: String
+    Default: duckdb/duckdb,thesysdev/openui,stablyai/orca
+  TokenParameterName:
+    Type: String
+    Default: ""
+    Description: SSM SecureString name without leading slash. Empty = unauthenticated
+  PandasLayerArn:
+    Type: String
+    Default: arn:aws:lambda:ap-southeast-2:336392948345:layer:AWSSDKPandas-Python313:17
+
+Conditions:
+  HasToken: !Not [!Equals [!Ref TokenParameterName, ""]]
+
+Resources:
+  DataBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  CollectorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handler.lambda_handler
+      Runtime: python3.13
+      Architectures: [x86_64]
+      MemorySize: 512
+      Timeout: 240
+      Layers:
+        - !Ref PandasLayerArn
+      LoggingConfig:
+        LogGroup: !Ref CollectorLogGroup
+      Environment:
+        Variables:
+          BUCKET: !Ref DataBucket
+          REPOS: !Ref Repos
+          TOKEN_PARAM: !If [HasToken, !Sub "/${TokenParameterName}", ""]
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject]
+              Resource: !Sub "${DataBucket.Arn}/raw/github/*"
+            - Effect: Allow
+              Action: s3:PutObject
+              Resource: !Sub "${DataBucket.Arn}/curated/github/*"
+            - Effect: Allow
+              Action: s3:ListBucket
+              Resource: !GetAtt DataBucket.Arn
+              Condition:
+                StringLike:
+                  s3:prefix: raw/github/*
+            - !If
+              - HasToken
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/${TokenParameterName}"
+              - !Ref AWS::NoValue
+
+  CollectorLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+
+Outputs:
+  BucketName:
+    Value: !Ref DataBucket
+  FunctionName:
+    Value: !Ref CollectorFunction
