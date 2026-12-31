@@ -53,7 +53,7 @@ def run_query(client, sql: str, timeout: float = 60, sleep=time.sleep) -> list[d
 
 
 def signed(value) -> str:
-    return "データ不足" if pd.isna(value) else f"{int(value):+,}"
+    return "N/A" if pd.isna(value) else f"{int(value):+,}"
 
 
 def to_markdown(rows: list[dict], start: str, end: str, tracked: list[str]) -> str:
@@ -63,24 +63,24 @@ def to_markdown(rows: list[dict], start: str, end: str, tracked: list[str]) -> s
     missing = [n for n in tracked if n not in set(df["repo_name"])]
     names = [*df["repo_name"], *missing]
     lines = [
-        f"# GitHub 週次レポート（{start} 〜 {end}）",
+        f"# GitHub Weekly Report ({start} to {end})",
         "",
-        f"- 指定期間（UTC）: {start} 〜 {end}",
-        f"- 対象リポジトリ: {', '.join(names) or 'なし'}",
+        f"- Period (UTC): {start} to {end}",
+        f"- Repositories: {', '.join(names) or 'none'}",
         "",
-        "| リポジトリ | 観測期間 | 記録日数 | Star | Star変化 | Fork | Fork変化 | 最終Push (UTC) |",
+        "| Repository | Observed | Days | Stars | Star change | Forks | Fork change | Last push (UTC) |",
         "|---|---|--:|--:|--:|--:|--:|---|",
     ]
     for r in df.itertuples():
         lines.append(
-            f"| {r.repo_name} | {r.first_date} 〜 {r.last_date} | {r.days} "
+            f"| {r.repo_name} | {r.first_date} to {r.last_date} | {r.days} "
             f"| {r.stars:,} | {signed(r.star_diff)} "
             f"| {r.forks:,} | {signed(r.fork_diff)} | {str(r.pushed_at)[:16]} |"
         )
     for name in missing:
-        lines.append(f"| {name} | データなし | 0 | - | データ不足 | - | データ不足 | - |")
+        lines.append(f"| {name} | No data | 0 | - | N/A | - | N/A | - |")
     if missing or (df["days"] < 2).any():
-        lines += ["", "> 記録が2日未満のリポジトリは、変化を計算していません。"]
+        lines += ["", "> Changes are not calculated for repositories with fewer than 2 days of data."]
     return "\n".join(lines) + "\n"
 
 

@@ -46,4 +46,4 @@ def test_report_diffs_and_shortage():
     rows = [dict(zip(report.COLUMNS, values))]
     text = report.to_markdown(rows, "2026-12-01", "2026-12-07", ["no/data"])
     assert "| 105 | +5 | 12 | +2 |" in text
-    assert "| no/data | データなし |" in text
+    assert "| no/data | No data |" in text
