@@ -11,5 +11,6 @@ dependencies = [
 [dependency-groups]
 dev = [
     "boto3>=1.45.10",
+    "duckdb>=1.5.6",
     "pytest>=9.2.0",
 ]
