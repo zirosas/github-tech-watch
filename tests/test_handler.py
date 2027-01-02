@@ -42,3 +42,24 @@ def test_new_collection_uploads_both(tmp_path, monkeypatch):
     result = handler.run({}, s3, "b", ["a/b"], tmp_path)
     assert [c.args[2] for c in s3.upload_file.call_args_list] == [
         result["raw_key"], result["curated_key"]]
+
+
+def test_scheduled_time_gives_utc_date():
+    event = {"scheduled_time": "2026-01-02T00:30:00Z"}
+    assert handler.target_date(event) == "2026-01-02"
+
+
+def test_delayed_schedule_without_raw_fails(tmp_path):
+    event = {"scheduled_time": "2000-01-01T00:30:00Z"}
+    with pytest.raises(ValueError):
+        handler.run(event, fake_s3(False), "b", [], tmp_path)
+
+
+def test_error_is_logged_and_raised(monkeypatch, capsys):
+    monkeypatch.setenv("REPOS", "a/b")
+    monkeypatch.setenv("BUCKET", "b")
+    monkeypatch.setattr(handler.boto3, "client", lambda name: fake_s3(False))
+    with pytest.raises(ValueError):
+        handler.lambda_handler({"date": "2000-01-01"}, None)
+    entry = json.loads(capsys.readouterr().out)
+    assert entry["status"] == "error" and entry["error_type"] == "ValueError"
